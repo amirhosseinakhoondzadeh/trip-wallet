@@ -1,0 +1,388 @@
+{
+  "trips": [
+    {
+      "id": "trip-tokyo-kyoto",
+      "name": "Tokyo and Kyoto",
+      "destination": "Japan",
+      "start_date": "2026-10-03",
+      "end_date": "2026-10-12",
+      "home_currency": "EUR"
+    },
+    {
+      "id": "trip-lisbon",
+      "name": "Lisbon long weekend",
+      "destination": "Portugal",
+      "start_date": "2026-09-18",
+      "end_date": "2026-09-21",
+      "home_currency": "EUR"
+    },
+    {
+      "id": "trip-new-york",
+      "name": "New York conference",
+      "destination": "United States",
+      "start_date": "2026-06-08",
+      "end_date": "2026-06-13",
+      "home_currency": "EUR"
+    },
+    {
+      "id": "trip-bangkok",
+      "name": "Bangkok and the islands",
+      "destination": "Thailand",
+      "start_date": "2027-01-14",
+      "end_date": "2027-01-27",
+      "home_currency": "EUR"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "tokyo-kyoto-01",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Narita Express to Shinjuku",
+      "amount_minor": 3070,
+      "currency": "JPY",
+      "date": "2026-10-03",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-02",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Suica top-up",
+      "amount_minor": 5000,
+      "currency": "JPY",
+      "date": "2026-10-03",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-03",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Hotel Shinjuku, 4 nights",
+      "amount_minor": 86400,
+      "currency": "JPY",
+      "date": "2026-10-03",
+      "category": "lodging",
+      "note": "Paid at check-in"
+    },
+    {
+      "id": "tokyo-kyoto-04",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Ramen in Shinjuku",
+      "amount_minor": 1350,
+      "currency": "JPY",
+      "date": "2026-10-04",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-05",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "teamLab Planets tickets",
+      "amount_minor": 7600,
+      "currency": "JPY",
+      "date": "2026-10-04",
+      "category": "activities",
+      "note": "Two adults"
+    },
+    {
+      "id": "tokyo-kyoto-06",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "eSIM 10 GB",
+      "amount_minor": 1900,
+      "currency": "USD",
+      "date": "2026-10-05",
+      "category": "other",
+      "note": "Bought online"
+    },
+    {
+      "id": "tokyo-kyoto-07",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Tsukiji breakfast",
+      "amount_minor": 2800,
+      "currency": "JPY",
+      "date": "2026-10-05",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-08",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Shinkansen to Kyoto",
+      "amount_minor": 14170,
+      "currency": "JPY",
+      "date": "2026-10-06",
+      "category": "transport",
+      "note": "Reserved seat"
+    },
+    {
+      "id": "tokyo-kyoto-09",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Ryokan in Kyoto, 3 nights",
+      "amount_minor": 31200,
+      "currency": "EUR",
+      "date": "2026-10-06",
+      "category": "lodging",
+      "note": "Booked from home"
+    },
+    {
+      "id": "tokyo-kyoto-10",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Fushimi Inari snacks",
+      "amount_minor": 1200,
+      "currency": "JPY",
+      "date": "2026-10-07",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-11",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Tea ceremony",
+      "amount_minor": 5500,
+      "currency": "JPY",
+      "date": "2026-10-08",
+      "category": "activities",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-12",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Nishiki Market",
+      "amount_minor": 3480,
+      "currency": "JPY",
+      "date": "2026-10-09",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-13",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Arashiyama bike rental",
+      "amount_minor": 1800,
+      "currency": "JPY",
+      "date": "2026-10-10",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-14",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Shinkansen to Tokyo",
+      "amount_minor": 14170,
+      "currency": "JPY",
+      "date": "2026-10-11",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-15",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Hotel Asakusa, 1 night",
+      "amount_minor": 18900,
+      "currency": "JPY",
+      "date": "2026-10-11",
+      "category": "lodging",
+      "note": ""
+    },
+    {
+      "id": "tokyo-kyoto-16",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Souvenirs",
+      "amount_minor": 9860,
+      "currency": "JPY",
+      "date": "2026-10-12",
+      "category": "shopping",
+      "note": "Tea and chopsticks"
+    },
+    {
+      "id": "tokyo-kyoto-17",
+      "trip_id": "trip-tokyo-kyoto",
+      "title": "Limousine bus to Narita",
+      "amount_minor": 3600,
+      "currency": "JPY",
+      "date": "2026-10-12",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "lisbon-01",
+      "trip_id": "trip-lisbon",
+      "title": "Metro from the airport",
+      "amount_minor": 185,
+      "currency": "EUR",
+      "date": "2026-09-18",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "lisbon-02",
+      "trip_id": "trip-lisbon",
+      "title": "Apartment in Alfama, 3 nights",
+      "amount_minor": 38700,
+      "currency": "EUR",
+      "date": "2026-09-18",
+      "category": "lodging",
+      "note": ""
+    },
+    {
+      "id": "lisbon-03",
+      "trip_id": "trip-lisbon",
+      "title": "Pasteis de Belem",
+      "amount_minor": 960,
+      "currency": "EUR",
+      "date": "2026-09-18",
+      "category": "food",
+      "note": "Six to share"
+    },
+    {
+      "id": "lisbon-04",
+      "trip_id": "trip-lisbon",
+      "title": "Tram 28",
+      "amount_minor": 310,
+      "currency": "EUR",
+      "date": "2026-09-19",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "lisbon-05",
+      "trip_id": "trip-lisbon",
+      "title": "Dinner in Bairro Alto",
+      "amount_minor": 5430,
+      "currency": "EUR",
+      "date": "2026-09-19",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "lisbon-06",
+      "trip_id": "trip-lisbon",
+      "title": "Train to Sintra and back",
+      "amount_minor": 880,
+      "currency": "EUR",
+      "date": "2026-09-20",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "lisbon-07",
+      "trip_id": "trip-lisbon",
+      "title": "Pena Palace tickets",
+      "amount_minor": 4000,
+      "currency": "EUR",
+      "date": "2026-09-20",
+      "category": "activities",
+      "note": "Two adults"
+    },
+    {
+      "id": "lisbon-08",
+      "trip_id": "trip-lisbon",
+      "title": "Lunch at the market hall",
+      "amount_minor": 2375,
+      "currency": "EUR",
+      "date": "2026-09-21",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "lisbon-09",
+      "trip_id": "trip-lisbon",
+      "title": "Taxi to the airport",
+      "amount_minor": 1720,
+      "currency": "EUR",
+      "date": "2026-09-21",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "new-york-01",
+      "trip_id": "trip-new-york",
+      "title": "Lounge at Heathrow",
+      "amount_minor": 3250,
+      "currency": "GBP",
+      "date": "2026-06-08",
+      "category": "food",
+      "note": "Layover"
+    },
+    {
+      "id": "new-york-02",
+      "trip_id": "trip-new-york",
+      "title": "AirTrain and subway",
+      "amount_minor": 1140,
+      "currency": "USD",
+      "date": "2026-06-08",
+      "category": "transport",
+      "note": ""
+    },
+    {
+      "id": "new-york-03",
+      "trip_id": "trip-new-york",
+      "title": "Hotel in Midtown, 5 nights",
+      "amount_minor": 146500,
+      "currency": "USD",
+      "date": "2026-06-08",
+      "category": "lodging",
+      "note": ""
+    },
+    {
+      "id": "new-york-04",
+      "trip_id": "trip-new-york",
+      "title": "Bagels and coffee",
+      "amount_minor": 1425,
+      "currency": "USD",
+      "date": "2026-06-09",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "new-york-05",
+      "trip_id": "trip-new-york",
+      "title": "Team dinner",
+      "amount_minor": 6890,
+      "currency": "USD",
+      "date": "2026-06-10",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "new-york-06",
+      "trip_id": "trip-new-york",
+      "title": "MoMA ticket",
+      "amount_minor": 3000,
+      "currency": "USD",
+      "date": "2026-06-11",
+      "category": "activities",
+      "note": ""
+    },
+    {
+      "id": "new-york-07",
+      "trip_id": "trip-new-york",
+      "title": "Books at the Strand",
+      "amount_minor": 4217,
+      "currency": "USD",
+      "date": "2026-06-11",
+      "category": "shopping",
+      "note": ""
+    },
+    {
+      "id": "new-york-08",
+      "trip_id": "trip-new-york",
+      "title": "Pizza in Brooklyn",
+      "amount_minor": 2780,
+      "currency": "USD",
+      "date": "2026-06-12",
+      "category": "food",
+      "note": ""
+    },
+    {
+      "id": "new-york-09",
+      "trip_id": "trip-new-york",
+      "title": "Taxi to JFK",
+      "amount_minor": 7435,
+      "currency": "USD",
+      "date": "2026-06-13",
+      "category": "transport",
+      "note": ""
+    }
+  ]
+}
