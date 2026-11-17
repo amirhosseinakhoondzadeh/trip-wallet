@@ -1,0 +1,31 @@
+import '../domain/currency.dart';
+
+/// Common currencies, used until the full list has been fetched once.
+const builtinCurrencies = <Currency>[
+  Currency(code: 'AUD', name: 'Australian Dollar', symbol: r'A$'),
+  Currency(code: 'BRL', name: 'Brazilian Real', symbol: r'R$'),
+  Currency(code: 'CAD', name: 'Canadian Dollar', symbol: r'CA$'),
+  Currency(code: 'CHF', name: 'Swiss Franc', symbol: 'CHF'),
+  Currency(code: 'CNY', name: 'Chinese Renminbi Yuan', symbol: '¥'),
+  Currency(code: 'CZK', name: 'Czech Koruna', symbol: 'Kč'),
+  Currency(code: 'DKK', name: 'Danish Krone', symbol: 'kr'),
+  Currency(code: 'EUR', name: 'Euro', symbol: '€'),
+  Currency(code: 'GBP', name: 'British Pound', symbol: '£'),
+  Currency(code: 'HKD', name: 'Hong Kong Dollar', symbol: r'HK$'),
+  Currency(code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft'),
+  Currency(code: 'IDR', name: 'Indonesian Rupiah', symbol: 'Rp'),
+  Currency(code: 'INR', name: 'Indian Rupee', symbol: '₹'),
+  Currency(code: 'ISK', name: 'Icelandic Króna', symbol: 'kr'),
+  Currency(code: 'JPY', name: 'Japanese Yen', symbol: '¥'),
+  Currency(code: 'KRW', name: 'South Korean Won', symbol: '₩'),
+  Currency(code: 'MXN', name: 'Mexican Peso', symbol: r'$'),
+  Currency(code: 'NOK', name: 'Norwegian Krone', symbol: 'kr'),
+  Currency(code: 'NZD', name: 'New Zealand Dollar', symbol: r'NZ$'),
+  Currency(code: 'PLN', name: 'Polish Złoty', symbol: 'zł'),
+  Currency(code: 'SEK', name: 'Swedish Krona', symbol: 'kr'),
+  Currency(code: 'SGD', name: 'Singapore Dollar', symbol: r'S$'),
+  Currency(code: 'THB', name: 'Thai Baht', symbol: '฿'),
+  Currency(code: 'TRY', name: 'Turkish Lira', symbol: '₺'),
+  Currency(code: 'USD', name: 'United States Dollar', symbol: r'$'),
+  Currency(code: 'ZAR', name: 'South African Rand', symbol: 'R'),
+];
