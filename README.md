@@ -1,0 +1,103 @@
+# Trip Wallet
+
+A Flutter app for logging what you spend on a trip, in whatever currency you
+paid in, with a rates tab that shows current reference exchange rates.
+
+## What it does
+
+- Trips: Create, edit and delete trips with a name, a destination, a
+  first and last day and a home currency. The list shows which trips are
+  upcoming or happening now.
+- Expenses: Log expenses per trip with an amount in any currency, a
+  date inside the trip, a category and a note. Expenses are grouped by day,
+  and each trip shows what was spent per currency. Swipe an expense away to
+  delete it.
+- Rates: Reference exchange rates from your home currency to a list of
+  currencies you choose, with a converter. Pull down to refresh.
+- Settings: Home currency, the currencies on the Rates tab, light or dark
+  theme, and a button that restores the example trips.
+
+Trips and expenses live on the device and work offline. The Rates tab and
+the full currency list need a connection; until the list has been fetched
+once, the app offers a built-in list of common currencies.
+
+On the first launch the app loads a few example trips from
+`assets/sample/trips.json`.
+
+## Exchange rates
+
+Rates come from [Frankfurter](https://frankfurter.dev), a free, open source
+API for reference exchange rates published by central banks. It needs no
+API key. The app uses the `/v2/rates` and `/v2/currencies` routes with the
+default blended rates.
+
+## Architecture
+
+Feature-first folders, each split into `data`, `domain` and `presentation`:
+
+```
+lib/
+  core/        config, HTTP client, storage, money and date helpers, theme, shared widgets
+  features/
+    trips/       trips list, trip form, trip detail, example data
+    expenses/    expense form, expense list per trip
+    currencies/  currency list and picker
+    rates/       latest rates and converter
+    settings/    home currency, Rates tab currencies, theme
+  app.dart       dependency wiring and MaterialApp
+  home_shell.dart  bottom navigation
+```
+
+State is managed with `flutter_bloc` (blocs for trips, expenses and rates,
+cubits for settings and currencies). Repositories are interfaces in
+`domain/` with implementations in `data/`. Amounts are stored as integer
+minor units (`Money`), and the number of decimals follows the currency:
+two for EUR, none for JPY, three for KWD.
+
+## Running it
+
+Requires Flutter 3.50.0 (Dart 3.14). From a fresh clone:
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+### Against recorded data instead of the live API
+
+`tool/replay_server.py` serves answers recorded from the live API
+(`tool/recordings/`), so the app shows the same rates on every run and
+needs no internet. Python 3 standard library only.
+
+```sh
+python3 tool/replay_server.py            # http://127.0.0.1:8787
+flutter run --dart-define=RATES_API_URL=http://127.0.0.1:8787
+```
+
+On an Android phone over USB, forward the port first:
+`adb reverse tcp:8787 tcp:8787`. Debug builds allow plain http for this.
+
+`python3 tool/replay_server.py --fail` answers every request with 503, and
+`--delay 2` waits two seconds before each answer. To record fresh answers,
+list the requests in `tool/recordings/requests.txt` and run
+`python3 tool/record_responses.py`.
+
+### On a device or simulator
+
+`integration_test/app_walkthrough_test.dart` opens the trips, one trip, the
+Rates tab and Settings, and saves a screenshot of each:
+
+```sh
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/app_walkthrough_test.dart
+```
+
+Screenshots land in `build/screenshots/`.
+
+### Android build
+
+```sh
+flutter build apk --debug
+```
