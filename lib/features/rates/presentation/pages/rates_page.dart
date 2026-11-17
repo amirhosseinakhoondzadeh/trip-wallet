@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,9 +60,10 @@ class _RatesList extends StatelessWidget {
     final amount = state.amount;
 
     return RefreshIndicator(
-      onRefresh: () async {
-        final bloc = context.read<RatesBloc>()..add(const RatesReloaded());
-        await bloc.stream.firstWhere((s) => s.status != RatesStatus.loading);
+      onRefresh: () {
+        final done = Completer<void>();
+        context.read<RatesBloc>().add(RatesReloaded(done: done));
+        return done.future;
       },
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -40,10 +42,14 @@ class RatesBloc extends Bloc<RatesEvent, RatesState> {
     RatesReloaded event,
     Emitter<RatesState> emit,
   ) async {
-    if (state.latest == null) {
-      emit(state.copyWith(status: RatesStatus.loading));
+    try {
+      if (state.latest == null) {
+        emit(state.copyWith(status: RatesStatus.loading));
+      }
+      await _load(emit);
+    } finally {
+      event.done?.complete();
     }
-    await _load(emit);
   }
 
   void _onAmountChanged(

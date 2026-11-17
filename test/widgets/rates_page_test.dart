@@ -60,6 +60,44 @@ void main() {
     expect(find.text('Reference rates of 17 Nov 2026'), findsOneWidget);
   });
 
+  Future<void> pullToRefresh(WidgetTester tester) async {
+    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  testWidgets('pull to refresh stops spinning when the rates did not change', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final app = await pumpTestApp(tester);
+    await openRates(tester);
+    final before = app.api.requests.length;
+
+    await pullToRefresh(tester);
+
+    expect(app.api.requests.length, before + 1);
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(find.text('Reference rates of 17 Nov 2026'), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh stops spinning when it fails twice in a row', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final app = await pumpTestApp(tester);
+    await openRates(tester);
+
+    app.api.offline = true;
+    await pullToRefresh(tester);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await pullToRefresh(tester);
+
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(find.text('Reference rates of 17 Nov 2026'), findsOneWidget);
+  });
+
   testWidgets('a new home currency reloads the rates for that base', (
     tester,
   ) async {

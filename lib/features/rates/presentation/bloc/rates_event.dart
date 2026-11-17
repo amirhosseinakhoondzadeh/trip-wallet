@@ -20,7 +20,12 @@ final class RatesRequested extends RatesEvent {
 
 /// Load the same rates again: the "Try again" button and pull to refresh.
 final class RatesReloaded extends RatesEvent {
-  const RatesReloaded();
+  const RatesReloaded({this.done});
+
+  /// Completed when the reload has finished, whether it worked or not.
+  /// Pull to refresh waits on it: a reload that brings the same rates
+  /// emits no new state, so waiting on the state stream never ends.
+  final Completer<void>? done;
 }
 
 /// The converter amount field changed.
