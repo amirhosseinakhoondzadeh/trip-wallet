@@ -1,0 +1,83 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/fake_api.dart';
+import '../helpers/test_app.dart';
+
+Future<void> openRates(WidgetTester tester) async {
+  await tester.tap(find.text('Rates'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('converts the amount into every listed currency', (tester) async {
+    usePhoneSize(tester);
+    await pumpTestApp(tester);
+    await openRates(tester);
+
+    expect(find.text(r'$110.14'), findsOneWidget);
+    expect(find.text('¥17,572'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('converter-amount')), '20');
+    await tester.pumpAndSettle();
+    expect(find.text(r'$22.03'), findsOneWidget);
+    expect(find.text('¥3,514'), findsOneWidget);
+  });
+
+  testWidgets('says so when the converter text is not an amount', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await pumpTestApp(tester);
+    await openRates(tester);
+
+    await tester.enterText(find.byKey(const Key('converter-amount')), 'ten');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter an amount, for example 100'), findsOneWidget);
+    expect(find.text('1 EUR = 175.72 JPY'), findsOneWidget);
+  });
+
+  testWidgets('offers Try again when rates cannot load, and it works', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final api = RecordedApi()..offline = true;
+    await pumpTestApp(tester, api: api);
+    await openRates(tester);
+
+    expect(find.text('Try again'), findsOneWidget);
+    expect(
+      find.text('Could not reach the rates service. Check your connection.'),
+      findsOneWidget,
+    );
+
+    api.offline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Reference rates of 17 Nov 2026'), findsOneWidget);
+  });
+
+  testWidgets('a new home currency reloads the rates for that base', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final app = await pumpTestApp(tester);
+    await openRates(tester);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-home-currency')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'USD');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('currency-USD')));
+    await tester.pumpAndSettle();
+
+    await openRates(tester);
+    expect(app.api.requests.last.queryParameters['base'], 'USD');
+    expect(find.text('1 USD = 0.908 EUR'), findsOneWidget);
+  });
+}
