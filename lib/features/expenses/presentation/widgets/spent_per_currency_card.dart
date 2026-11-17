@@ -25,15 +25,44 @@ class SpentPerCurrencyCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final amount in amounts)
-                  Chip(
+                  Container(
                     key: ValueKey('spent-${amount.currencyCode}'),
-                    avatar: CircleAvatar(
-                      child: Text(
-                        amount.currencyCode.substring(0, 1),
-                        style: theme.textTheme.labelSmall,
-                      ),
+                    padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    label: Text(MoneyFormat.format(amount)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            amount.currencyCode,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          MoneyFormat.format(amount),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),

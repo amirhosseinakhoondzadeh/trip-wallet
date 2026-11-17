@@ -20,6 +20,7 @@ class ExpenseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final categoryColor = expense.category.colorFor(theme.brightness);
     final subtitle = expense.note.isEmpty
         ? expense.category.label
         : '${expense.category.label}, ${expense.note}';
@@ -45,10 +46,14 @@ class ExpenseTile extends StatelessWidget {
       onDismissed: (_) => onDelete(),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.secondaryContainer,
-          foregroundColor: theme.colorScheme.onSecondaryContainer,
-          child: Icon(expense.category.icon),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: categoryColor.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(expense.category.icon, color: categoryColor),
         ),
         title: Text(
           expense.title,
@@ -59,6 +64,7 @@ class ExpenseTile extends StatelessWidget {
         trailing: Text(
           MoneyFormat.format(expense.amount),
           style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

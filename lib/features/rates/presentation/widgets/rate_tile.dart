@@ -43,12 +43,20 @@ class RateTile extends StatelessWidget {
     final theme = Theme.of(context);
     final converted = _converted();
     return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: theme.colorScheme.secondaryContainer,
+      leading: Container(
+        width: 48,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primary.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+        ),
         child: Text(
           rate.quote,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSecondaryContainer,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.4,
           ),
         ),
       ),
@@ -58,7 +66,13 @@ class RateTile extends StatelessWidget {
       ),
       trailing: converted == null
           ? null
-          : Text(converted, style: theme.textTheme.titleMedium),
+          : Text(
+              converted,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
     );
   }
 }

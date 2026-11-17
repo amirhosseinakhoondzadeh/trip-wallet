@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/date/dates.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/trip.dart';
 
 class TripHeader extends StatelessWidget {
@@ -13,35 +14,55 @@ class TripHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final days = trip.lengthInDays;
-    return Card(
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    const onBand = Colors.white;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: TripColors.gradientFor(trip.id),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
           children: [
-            if (trip.destination.isNotEmpty)
-              Text(
-                trip.destination,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
-            const SizedBox(height: 4),
-            Text(
-              '${Dates.range(trip.startDate, trip.endDate)}, '
-              '${days == 1 ? '1 day' : '$days days'}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onPrimaryContainer,
+            Positioned(
+              right: -20,
+              top: -10,
+              child: Icon(
+                Icons.public_rounded,
+                size: 140,
+                color: onBand.withValues(alpha: 0.10),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _Fact(label: 'Home currency', value: trip.homeCurrency),
-                const SizedBox(width: 24),
-                _Fact(label: 'Expenses', value: '$expenseCount'),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (trip.destination.isNotEmpty)
+                    Text(
+                      trip.destination,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: onBand,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${Dates.range(trip.startDate, trip.endDate)}, '
+                    '${days == 1 ? '1 day' : '$days days'}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: onBand.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      _Fact(label: 'Home currency', value: trip.homeCurrency),
+                      const SizedBox(width: 12),
+                      _Fact(label: 'Expenses', value: '$expenseCount'),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -59,13 +80,28 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = theme.colorScheme.onPrimaryContainer;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: color)),
-        Text(value, style: theme.textTheme.titleMedium?.copyWith(color: color)),
-      ],
+    const color = Colors.white;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: color.withValues(alpha: 0.85),
+            ),
+          ),
+          Text(
+            value,
+            style: theme.textTheme.titleMedium?.copyWith(color: color),
+          ),
+        ],
+      ),
     );
   }
 }
