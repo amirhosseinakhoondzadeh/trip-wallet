@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-11-17T17:23:24Z",
+  "requests": {
+    "GET /v2/currencies": {
+      "file": "v2-currencies.json",
+      "status": 200
+    },
+    "GET /v2/rates?base=EUR&quotes=CHF,GBP,JPY,THB,USD": {
+      "file": "v2-rates-base-EUR-quotes-CHF-GBP-JPY-THB-USD.json",
+      "status": 200
+    },
+    "GET /v2/rates?base=GBP&quotes=CHF,EUR,JPY,THB,USD": {
+      "file": "v2-rates-base-GBP-quotes-CHF-EUR-JPY-THB-USD.json",
+      "status": 200
+    },
+    "GET /v2/rates?base=USD&quotes=CHF,EUR,GBP,JPY,THB": {
+      "file": "v2-rates-base-USD-quotes-CHF-EUR-GBP-JPY-THB.json",
+      "status": 200
+    }
+  },
+  "source": "https://api.frankfurter.dev"
+}

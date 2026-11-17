@@ -1,0 +1,5 @@
+# One GET on each line, path and query as the app sends them.
+/v2/currencies
+/v2/rates?base=EUR&quotes=CHF,GBP,JPY,THB,USD
+/v2/rates?base=USD&quotes=CHF,EUR,GBP,JPY,THB
+/v2/rates?base=GBP&quotes=CHF,EUR,JPY,THB,USD
