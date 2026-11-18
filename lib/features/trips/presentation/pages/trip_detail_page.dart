@@ -10,8 +10,12 @@ import '../../../expenses/presentation/bloc/expenses_bloc.dart';
 import '../../../expenses/presentation/pages/expense_form_page.dart';
 import '../../../expenses/presentation/widgets/expense_tile.dart';
 import '../../../expenses/presentation/widgets/spent_per_currency_card.dart';
+import '../../../rates/domain/rates_repository.dart';
 import '../../domain/trip.dart';
+import '../../domain/trip_cost_calculator.dart';
 import '../bloc/trips_bloc.dart';
+import '../cubit/trip_cost_cubit.dart';
+import '../widgets/trip_cost_card.dart';
 import '../widgets/trip_header.dart';
 import 'trip_form_page.dart';
 
@@ -22,20 +26,71 @@ class TripDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ExpensesBloc(
-        tripId: tripId,
-        repository: context.read<ExpensesRepository>(),
-      )..add(const ExpensesLoadRequested()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => ExpensesBloc(
+            tripId: tripId,
+            repository: context.read<ExpensesRepository>(),
+          )..add(const ExpensesLoadRequested()),
+        ),
+        BlocProvider(
+          create: (context) => TripCostCubit(
+            TripCostCalculator(context.read<RatesRepository>()),
+          ),
+        ),
+      ],
       child: _TripDetailView(tripId: tripId),
     );
   }
 }
 
-class _TripDetailView extends StatelessWidget {
+class _TripDetailView extends StatefulWidget {
   const _TripDetailView({required this.tripId});
 
   final String tripId;
+
+  @override
+  State<_TripDetailView> createState() => _TripDetailViewState();
+}
+
+class _TripDetailViewState extends State<_TripDetailView>
+    with WidgetsBindingObserver {
+  String get tripId => widget.tripId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // The expenses may be loaded before this listens for them.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncCost());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<TripCostCubit>().appResumed();
+    }
+  }
+
+  /// Hands the cost figure the current expenses and home currency. It does
+  /// nothing when they are the ones it already has.
+  void _syncCost() {
+    if (!mounted) return;
+    final trip = context.read<TripsBloc>().state.tripById(tripId);
+    final expenses = context.read<ExpensesBloc>().state;
+    if (trip == null || expenses.status != ExpensesStatus.success) return;
+    context.read<TripCostCubit>().update(
+      expenses: expenses.expenses,
+      home: trip.homeCurrency,
+    );
+  }
 
   Future<void> _editTrip(BuildContext context, Trip trip) async {
     final bloc = context.read<TripsBloc>();
@@ -92,13 +147,30 @@ class _TripDetailView extends StatelessWidget {
       );
     }
 
-    return BlocListener<ExpensesBloc, ExpensesState>(
-      listenWhen: (previous, current) =>
-          previous.status != ExpensesStatus.initial &&
-          current.status == ExpensesStatus.success &&
-          previous.expenses != current.expenses,
-      listener: (context, state) =>
-          context.read<TripsBloc>().add(const TripsLoadRequested()),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ExpensesBloc, ExpensesState>(
+          listenWhen: (previous, current) =>
+              previous.status != ExpensesStatus.initial &&
+              current.status == ExpensesStatus.success &&
+              previous.expenses != current.expenses,
+          listener: (context, state) =>
+              context.read<TripsBloc>().add(const TripsLoadRequested()),
+        ),
+        BlocListener<ExpensesBloc, ExpensesState>(
+          listenWhen: (previous, current) =>
+              current.status == ExpensesStatus.success &&
+              (previous.status != ExpensesStatus.success ||
+                  previous.expenses != current.expenses),
+          listener: (context, state) => _syncCost(),
+        ),
+        BlocListener<TripsBloc, TripsState>(
+          listenWhen: (previous, current) =>
+              previous.tripById(tripId)?.homeCurrency !=
+              current.tripById(tripId)?.homeCurrency,
+          listener: (context, state) => _syncCost(),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           title: Text(trip.name),
@@ -191,6 +263,10 @@ class _ExpenseList extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 96),
       children: [
         header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: TripCostCard(homeCurrency: trip.homeCurrency),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: SpentPerCurrencyCard(amounts: state.spentPerCurrency),

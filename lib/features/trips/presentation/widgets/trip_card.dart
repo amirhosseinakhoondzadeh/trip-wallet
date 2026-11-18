@@ -185,10 +185,8 @@ class _PhaseBadge extends StatelessWidget {
       ),
       child: Text(
         ongoing ? 'Now' : 'Upcoming',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
       ),
     );
   }
