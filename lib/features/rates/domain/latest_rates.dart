@@ -13,6 +13,21 @@ class ExchangeRate extends Equatable {
   List<Object?> get props => [quote, rate];
 }
 
+/// One rate and the day it was published, which can be earlier than the day
+/// that was asked for.
+class DatedRate extends Equatable {
+  const DatedRate({required this.date, required this.rate});
+
+  /// The publication date the API reports.
+  final DateTime date;
+
+  /// Units of the quote currency per one unit of the base currency.
+  final double rate;
+
+  @override
+  List<Object?> get props => [date, rate];
+}
+
 /// The newest published reference rates for one base currency.
 class LatestRates extends Equatable {
   const LatestRates({

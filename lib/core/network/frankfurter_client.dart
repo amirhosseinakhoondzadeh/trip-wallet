@@ -77,10 +77,29 @@ class FrankfurterClient {
   Future<List<RateDto>> latestRates({
     required String base,
     required List<String> quotes,
+  }) => _rates(base: base, quotes: quotes);
+
+  /// Rates from [base] to each code in [quotes] for [date], written
+  /// "2026-10-03".
+  ///
+  /// When no rate was published that day (a weekend, a holiday) the API
+  /// answers with the rate of an earlier day. Every row carries the date it
+  /// really belongs to, so read it from the row, not from the request.
+  Future<List<RateDto>> ratesOn({
+    required String date,
+    required String base,
+    required List<String> quotes,
+  }) => _rates(base: base, quotes: quotes, date: date);
+
+  Future<List<RateDto>> _rates({
+    required String base,
+    required List<String> quotes,
+    String? date,
   }) async {
     final sortedQuotes = [...quotes]..sort();
     final json = await _getJson('/v2/rates', {
       'base': base,
+      'date': ?date,
       if (sortedQuotes.isNotEmpty) 'quotes': sortedQuotes.join(','),
     });
     if (json is! List) {

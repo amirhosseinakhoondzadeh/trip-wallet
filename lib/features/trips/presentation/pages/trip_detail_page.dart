@@ -12,6 +12,7 @@ import '../../../expenses/presentation/widgets/expense_tile.dart';
 import '../../../expenses/presentation/widgets/spent_per_currency_card.dart';
 import '../../domain/trip.dart';
 import '../bloc/trips_bloc.dart';
+import '../widgets/trip_cost_card.dart';
 import '../widgets/trip_header.dart';
 import 'trip_form_page.dart';
 
@@ -191,6 +192,13 @@ class _ExpenseList extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 96),
       children: [
         header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: TripCostCard(
+            homeCurrency: trip.homeCurrency,
+            expenses: state.expenses,
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: SpentPerCurrencyCard(amounts: state.spentPerCurrency),

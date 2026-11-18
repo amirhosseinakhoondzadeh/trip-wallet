@@ -32,4 +32,29 @@ class RatesRepositoryImpl implements RatesRepository {
           ..sort((a, b) => a.quote.compareTo(b.quote));
     return LatestRates(base: base, date: newest, rates: rates);
   }
+
+  @override
+  Future<DatedRate?> rateOn({
+    required DateTime date,
+    required String base,
+    required String quote,
+  }) async {
+    final rows = await _client.ratesOn(
+      date: Dates.toIso(date),
+      base: base,
+      quotes: [quote],
+    );
+    for (final row in rows) {
+      if (row.base != base || row.quote != quote) continue;
+      if (!row.rate.isFinite || row.rate <= 0) continue;
+      final DateTime published;
+      try {
+        published = Dates.parseIso(row.date);
+      } on FormatException {
+        continue;
+      }
+      return DatedRate(date: published, rate: row.rate);
+    }
+    return null;
+  }
 }
