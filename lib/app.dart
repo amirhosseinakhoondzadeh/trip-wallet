@@ -12,7 +12,9 @@ import 'features/currencies/domain/currencies_repository.dart';
 import 'features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'features/expenses/data/expenses_repository_impl.dart';
 import 'features/expenses/domain/expenses_repository.dart';
+import 'features/rates/data/historical_rates_repository_impl.dart';
 import 'features/rates/data/rates_repository_impl.dart';
+import 'features/rates/domain/historical_rates_repository.dart';
 import 'features/rates/domain/rates_repository.dart';
 import 'features/rates/presentation/bloc/rates_bloc.dart';
 import 'features/settings/data/settings_repository.dart';
@@ -65,6 +67,9 @@ class TripWalletApp extends StatelessWidget {
         ),
         RepositoryProvider<RatesRepository>(
           create: (_) => RatesRepositoryImpl(deps.client),
+        ),
+        RepositoryProvider<HistoricalRatesRepository>(
+          create: (_) => HistoricalRatesRepositoryImpl(deps.client),
         ),
         RepositoryProvider<CurrenciesRepository>(
           create: (_) =>

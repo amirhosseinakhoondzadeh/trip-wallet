@@ -10,8 +10,10 @@ paid in, with a rates tab that shows current reference exchange rates.
   upcoming or happening now.
 - Expenses: Log expenses per trip with an amount in any currency, a
   date inside the trip, a category and a note. Expenses are grouped by day,
-  and each trip shows what was spent per currency. Swipe an expense away to
-  delete it.
+  and each trip shows what was spent per currency, and the total in the trip's
+  home currency (each expense converted at the rate for its own date; no
+  figure is shown if any expense cannot be converted). Swipe an expense away
+  to delete it.
 - Rates: Reference exchange rates from your home currency to a list of
   currencies you choose, with a converter. Pull down to refresh.
 - Settings: Home currency, the currencies on the Rates tab, light or dark

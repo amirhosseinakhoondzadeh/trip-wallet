@@ -92,6 +92,40 @@ class FrankfurterClient {
         .toList(growable: false);
   }
 
+  /// The rate from [base] to [quote] published for [date] (`yyyy-MM-dd`).
+  ///
+  /// When nothing was published for that day, for example on a weekend, the
+  /// API answers with the rate of an earlier day; each row carries the date
+  /// it is really for. Returns an empty list when the API has no rate.
+  Future<List<RateDto>> ratesOn({
+    required String date,
+    required String base,
+    required String quote,
+  }) async {
+    final Object? json;
+    try {
+      json = await _getJson('/v2/rates', {
+        'date': date,
+        'base': base,
+        'quotes': quote,
+      });
+    } on ServerException catch (error) {
+      if (error.statusCode == 404 || error.statusCode == 422) return const [];
+      rethrow;
+    }
+    if (json is! List) {
+      throw const FormatApiException('Expected a list of rates.');
+    }
+    try {
+      return json
+          .cast<Map<String, dynamic>>()
+          .map(RateDto.fromJson)
+          .toList(growable: false);
+    } on TypeError {
+      throw const FormatApiException('Unreadable rate in the answer.');
+    }
+  }
+
   /// Every currency the API knows about, including crypto assets.
   Future<List<CurrencyDto>> currencies() async {
     final json = await _getJson('/v2/currencies', const {});

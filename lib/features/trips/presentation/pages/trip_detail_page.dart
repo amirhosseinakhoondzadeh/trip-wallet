@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/date/dates.dart';
+import '../../../../core/widgets/app_resume_listener.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../expenses/domain/expense.dart';
@@ -10,8 +11,12 @@ import '../../../expenses/presentation/bloc/expenses_bloc.dart';
 import '../../../expenses/presentation/pages/expense_form_page.dart';
 import '../../../expenses/presentation/widgets/expense_tile.dart';
 import '../../../expenses/presentation/widgets/spent_per_currency_card.dart';
+import '../../../rates/domain/historical_rates_repository.dart';
 import '../../domain/trip.dart';
+import '../../domain/trip_cost_calculator.dart';
 import '../bloc/trips_bloc.dart';
+import '../cubit/trip_cost_cubit.dart';
+import '../widgets/trip_cost_card.dart';
 import '../widgets/trip_header.dart';
 import 'trip_form_page.dart';
 
@@ -22,11 +27,20 @@ class TripDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ExpensesBloc(
-        tripId: tripId,
-        repository: context.read<ExpensesRepository>(),
-      )..add(const ExpensesLoadRequested()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => ExpensesBloc(
+            tripId: tripId,
+            repository: context.read<ExpensesRepository>(),
+          )..add(const ExpensesLoadRequested()),
+        ),
+        BlocProvider(
+          create: (context) => TripCostCubit(
+            TripCostCalculator(context.read<HistoricalRatesRepository>()),
+          ),
+        ),
+      ],
       child: _TripDetailView(tripId: tripId),
     );
   }
@@ -92,58 +106,93 @@ class _TripDetailView extends StatelessWidget {
       );
     }
 
-    return BlocListener<ExpensesBloc, ExpensesState>(
-      listenWhen: (previous, current) =>
-          previous.status != ExpensesStatus.initial &&
-          current.status == ExpensesStatus.success &&
-          previous.expenses != current.expenses,
-      listener: (context, state) =>
-          context.read<TripsBloc>().add(const TripsLoadRequested()),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(trip.name),
-          actions: [
-            IconButton(
-              tooltip: 'Edit trip',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _editTrip(context, trip),
-            ),
-            IconButton(
-              tooltip: 'Delete trip',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _deleteTrip(context, trip),
-            ),
-          ],
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ExpensesBloc, ExpensesState>(
+          listenWhen: (previous, current) =>
+              previous.status != ExpensesStatus.initial &&
+              current.status == ExpensesStatus.success &&
+              previous.expenses != current.expenses,
+          listener: (context, state) =>
+              context.read<TripsBloc>().add(const TripsLoadRequested()),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          key: const Key('add-expense'),
-          onPressed: () => _openExpense(context, trip),
-          icon: const Icon(Icons.add),
-          label: const Text('Add expense'),
+        // The total follows the expenses...
+        BlocListener<ExpensesBloc, ExpensesState>(
+          listenWhen: (previous, current) =>
+              current.status == ExpensesStatus.success &&
+              (previous.status != ExpensesStatus.success ||
+                  previous.expenses != current.expenses),
+          listener: (context, state) => context.read<TripCostCubit>().update(
+            expenses: state.expenses,
+            home: trip.homeCurrency,
+          ),
         ),
-        body: BlocBuilder<ExpensesBloc, ExpensesState>(
-          builder: (context, state) {
-            switch (state.status) {
-              case ExpensesStatus.initial:
-              case ExpensesStatus.loading:
-                return const LoadingView();
-              case ExpensesStatus.failure:
-                return ErrorView(
-                  message: state.errorMessage ?? 'Something went wrong.',
-                  onRetry: () => context.read<ExpensesBloc>().add(
-                    const ExpensesLoadRequested(),
-                  ),
-                );
-              case ExpensesStatus.success:
-                return _ExpenseList(
-                  trip: trip,
-                  state: state,
-                  onOpen: (expense) =>
-                      _openExpense(context, trip, expense: expense),
-                  onAdd: () => _openExpense(context, trip),
-                );
+        // ... and the trip's home currency.
+        BlocListener<TripsBloc, TripsState>(
+          listenWhen: (previous, current) =>
+              previous.tripById(tripId)?.homeCurrency !=
+              current.tripById(tripId)?.homeCurrency,
+          listener: (context, state) {
+            final home = state.tripById(tripId)?.homeCurrency;
+            final expenses = context.read<ExpensesBloc>().state;
+            if (home == null || expenses.status != ExpensesStatus.success) {
+              return;
             }
+            context.read<TripCostCubit>().update(
+              expenses: expenses.expenses,
+              home: home,
+            );
           },
+        ),
+      ],
+      child: AppResumeListener(
+        onResumed: () => context.read<TripCostCubit>().retry(),
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(trip.name),
+            actions: [
+              IconButton(
+                tooltip: 'Edit trip',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => _editTrip(context, trip),
+              ),
+              IconButton(
+                tooltip: 'Delete trip',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _deleteTrip(context, trip),
+              ),
+            ],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            key: const Key('add-expense'),
+            onPressed: () => _openExpense(context, trip),
+            icon: const Icon(Icons.add),
+            label: const Text('Add expense'),
+          ),
+          body: BlocBuilder<ExpensesBloc, ExpensesState>(
+            builder: (context, state) {
+              switch (state.status) {
+                case ExpensesStatus.initial:
+                case ExpensesStatus.loading:
+                  return const LoadingView();
+                case ExpensesStatus.failure:
+                  return ErrorView(
+                    message: state.errorMessage ?? 'Something went wrong.',
+                    onRetry: () => context.read<ExpensesBloc>().add(
+                      const ExpensesLoadRequested(),
+                    ),
+                  );
+                case ExpensesStatus.success:
+                  return _ExpenseList(
+                    trip: trip,
+                    state: state,
+                    onOpen: (expense) =>
+                        _openExpense(context, trip, expense: expense),
+                    onAdd: () => _openExpense(context, trip),
+                  );
+              }
+            },
+          ),
         ),
       ),
     );
@@ -170,11 +219,22 @@ class _ExpenseList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: TripHeader(trip: trip, expenseCount: state.expenses.length),
     );
+    final total = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: BlocBuilder<TripCostCubit, TripCostState>(
+        builder: (context, cost) => TripCostCard(
+          state: cost,
+          homeCurrency: trip.homeCurrency,
+          onRetry: () => context.read<TripCostCubit>().retry(),
+        ),
+      ),
+    );
 
     if (state.expenses.isEmpty) {
       return ListView(
         children: [
           header,
+          total,
           EmptyView(
             icon: Icons.receipt_long_outlined,
             title: 'No expenses yet',
@@ -191,6 +251,7 @@ class _ExpenseList extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 96),
       children: [
         header,
+        total,
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: SpentPerCurrencyCard(amounts: state.spentPerCurrency),
