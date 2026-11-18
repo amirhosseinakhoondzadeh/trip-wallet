@@ -3,6 +3,10 @@
 A Flutter app for logging what you spend on a trip, in whatever currency you
 paid in, with a rates tab that shows current reference exchange rates.
 
+This app was written for a demo by an AI coding agent on my own hardware
+in November 2026. It is a test bed for one experiment, described below, not
+a product.
+
 ## What it does
 
 - Trips: Create, edit and delete trips with a name, a destination, a
@@ -54,6 +58,36 @@ cubits for settings and currencies). Repositories are interfaces in
 minor units (`Money`), and the number of decimals follows the currency:
 two for EUR, none for JPY, three for KWD.
 
+## The spec experiment
+
+The app had no trip total. The experiment asked an agent (Claude Code
+2.1.317 with Sonnet) to add one: on the trip detail screen, show what the
+trip cost in the trip's home currency. That one line leaves four decisions
+the repo does not answer, and the spec gives each its own section: Rate
+date, Rounding, Missing rates and Returning to the app.
+
+`docs/spec-experiment/` holds every request the agent got:
+
+- `spec-full.md`, the full spec.
+- Four copies with one section cut: `spec-without-rate-date.md`,
+  `spec-without-rounding.md`, `spec-without-missing-rates.md` and
+  `spec-without-returning-to-the-app.md`.
+- `one-sentence.txt`, the feature as one plain sentence.
+- `wrapper.txt`, the text around every request. `{TEXT}` is where the
+  request went.
+
+Each version ran five times from the tag `start`, 30 runs in all. Three
+of them are published as branches, each one commit on top of `start` with
+exactly what the agent changed:
+
+- `run/r01-full-spec`: run r01, the full spec.
+- `run/r02-without-rate-date`: run r02, the spec with Rate date cut.
+- `run/r06-without-returning-to-the-app`: run r06, the spec with Returning
+  to the app cut.
+
+Compare a branch with `start` to read the agent's change, or run it with
+the replay server below to see the total on screen.
+
 ## Running it
 
 Requires Flutter 3.50.0 (Dart 3.14). From a fresh clone:
@@ -101,3 +135,7 @@ Screenshots land in `build/screenshots/`.
 ```sh
 flutter build apk --debug
 ```
+
+## License
+
+MIT, see `LICENSE`. Exchange rates come from Frankfurter; see its own terms.

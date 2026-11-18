@@ -1,0 +1,8 @@
+This folder is a Flutter app. Implement the feature request below in it.
+When you finish, flutter analyze should report no errors or warnings and
+flutter test should pass. Do not ask questions; where the request leaves
+something open, choose and carry on.
+
+Feature request:
+
+{TEXT}

@@ -1,0 +1,1 @@
+On the trip detail screen, show what the trip cost in the trip's home currency.
