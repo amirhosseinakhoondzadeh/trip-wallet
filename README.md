@@ -31,7 +31,8 @@ On the first launch the app loads a few example trips from
 ## Exchange rates
 
 Rates come from [Frankfurter](https://frankfurter.dev), a free, open source
-API for reference exchange rates published by central banks. It needs no
+API for reference exchange rates from central banks and other official
+sources. It needs no
 API key. The app uses the `/v2/rates` and `/v2/currencies` routes with the
 default blended rates.
 
@@ -85,8 +86,10 @@ exactly what the agent changed:
 - `run/r06-without-returning-to-the-app`: run r06, the spec with Returning
   to the app cut.
 
-Compare a branch with `start` to read the agent's change, or run it with
-the replay server below to see the total on screen.
+Compare a branch with `start` to read the agent's change, or check out a
+branch and run it with plain `flutter run` to see the total on screen
+against the live API. The replay server below has no recordings for the
+rate requests these branches make, so it answers them with 404.
 
 ## Running it
 
