@@ -21,9 +21,12 @@ a product.
 - Settings: Home currency, the currencies on the Rates tab, light or dark
   theme, and a button that restores the example trips.
 
-Trips and expenses live on the device and work offline. The Rates tab and
-the full currency list need a connection; until the list has been fetched
-once, the app offers a built-in list of common currencies.
+Trips and expenses live on the device and work offline. The Rates tab
+saves the rates it fetches, per home currency; with no connection it shows
+the last saved rates, marked as saved, and the converter keeps working with
+them. Until rates for a home currency have been fetched once, the Rates tab
+needs a connection. The full currency list needs one too; until it has been
+fetched once, the app offers a built-in list of common currencies.
 
 On the first launch the app loads a few example trips from
 `assets/sample/trips.json`.

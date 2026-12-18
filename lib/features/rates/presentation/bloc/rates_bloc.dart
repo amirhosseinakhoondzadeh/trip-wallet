@@ -27,6 +27,24 @@ class RatesBloc extends Bloc<RatesEvent, RatesState> {
   ) async {
     final sameRequest =
         event.base == state.base && _sameList(event.quotes, state.quotes);
+    final saved = sameRequest && state.latest != null
+        ? null
+        : _repository.saved(base: event.base, quotes: event.quotes);
+    if (saved != null) {
+      // Show the saved rates at once; the fetch below replaces them if the
+      // rates service answers.
+      emit(
+        state.copyWith(
+          status: RatesStatus.success,
+          base: event.base,
+          quotes: event.quotes,
+          latest: saved,
+          isSaved: true,
+        ),
+      );
+      await _load(emit, quietFailure: true);
+      return;
+    }
     emit(
       state.copyWith(
         status: RatesStatus.loading,
@@ -59,13 +77,25 @@ class RatesBloc extends Bloc<RatesEvent, RatesState> {
     emit(state.copyWith(amountText: event.text));
   }
 
-  Future<void> _load(Emitter<RatesState> emit) async {
+  /// Fetches rates for the current request. With [quietFailure] a failure
+  /// while saved rates are on screen raises no "could not refresh" message:
+  /// the page already says the rates are saved ones.
+  Future<void> _load(
+    Emitter<RatesState> emit, {
+    bool quietFailure = false,
+  }) async {
     try {
       final latest = await _repository.latest(
         base: state.base,
         quotes: state.quotes,
       );
-      emit(state.copyWith(status: RatesStatus.success, latest: latest));
+      emit(
+        state.copyWith(
+          status: RatesStatus.success,
+          latest: latest,
+          isSaved: false,
+        ),
+      );
     } on ApiException catch (error) {
       final message = switch (error) {
         NetworkException() =>
@@ -77,7 +107,7 @@ class RatesBloc extends Bloc<RatesEvent, RatesState> {
         emit(
           state.copyWith(
             status: RatesStatus.success,
-            refreshFailed: true,
+            refreshFailed: !(quietFailure && state.isSaved),
             errorMessage: message,
           ),
         );

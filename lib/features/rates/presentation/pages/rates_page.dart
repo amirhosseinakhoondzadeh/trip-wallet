@@ -68,6 +68,11 @@ class _RatesList extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          if (state.isSaved)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: _SavedRatesNotice(state: state),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: _ConverterCard(state: state),
@@ -101,6 +106,57 @@ class _RatesList extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Says the rates on screen are the ones saved on the device, and names any
+/// chosen currency that has no saved rate.
+class _SavedRatesNotice extends StatelessWidget {
+  const _SavedRatesNotice({required this.state});
+
+  final RatesState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final shown = state.latest!.rates.map((rate) => rate.quote).toSet();
+    final missing = state.quotes
+        .where((code) => code != state.base && !shown.contains(code))
+        .toSet()
+        .toList();
+    final text = StringBuffer(
+      'Showing the rates saved from your last connection. '
+      'Pull down to refresh.',
+    );
+    if (missing.isNotEmpty) {
+      text.write(' No saved rate for ${missing.join(', ')}.');
+    }
+    return Card(
+      key: const Key('rates-saved-notice'),
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 20,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text.toString(),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

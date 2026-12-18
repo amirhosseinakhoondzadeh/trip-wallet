@@ -64,7 +64,8 @@ class TripWalletApp extends StatelessWidget {
           create: (_) => ExpensesRepositoryImpl(deps.store),
         ),
         RepositoryProvider<RatesRepository>(
-          create: (_) => RatesRepositoryImpl(deps.client),
+          create: (_) =>
+              RatesRepositoryImpl(client: deps.client, store: deps.store),
         ),
         RepositoryProvider<CurrenciesRepository>(
           create: (_) =>

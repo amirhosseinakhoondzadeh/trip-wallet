@@ -17,13 +17,15 @@ SampleData sampleDataFor(KeyValueStore store) =>
     SampleData(store: store, loadAsset: (path) => File(path).readAsString());
 
 /// Pumps the whole app with the example trips, a recorded API and a fixed
-/// clock.
+/// clock. Pass the [store] of an earlier run to start the app again with
+/// what that run saved.
 Future<({InMemoryKeyValueStore store, RecordedApi api})> pumpTestApp(
   WidgetTester tester, {
   bool withSamples = true,
   RecordedApi? api,
+  InMemoryKeyValueStore? store,
 }) async {
-  final store = InMemoryKeyValueStore();
+  store ??= InMemoryKeyValueStore();
   final recorded = api ?? RecordedApi();
   final sampleData = sampleDataFor(store);
   if (withSamples) {
