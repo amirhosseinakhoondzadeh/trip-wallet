@@ -9,6 +9,7 @@ final class RatesState extends Equatable {
     this.quotes = const [],
     this.latest,
     this.amountText = '100',
+    this.isSaved = false,
     this.refreshFailed = false,
     this.errorMessage,
   });
@@ -17,6 +18,10 @@ final class RatesState extends Equatable {
   final String base;
   final List<String> quotes;
   final LatestRates? latest;
+
+  /// [latest] was read from the device, not fetched since the app started:
+  /// the rates service has not answered yet or could not be reached.
+  final bool isSaved;
 
   /// What the user typed into the converter, in the base currency.
   final String amountText;
@@ -39,6 +44,7 @@ final class RatesState extends Equatable {
     LatestRates? latest,
     bool clearLatest = false,
     String? amountText,
+    bool? isSaved,
     bool? refreshFailed,
     String? errorMessage,
   }) {
@@ -48,6 +54,7 @@ final class RatesState extends Equatable {
       quotes: quotes ?? this.quotes,
       latest: clearLatest ? null : (latest ?? this.latest),
       amountText: amountText ?? this.amountText,
+      isSaved: isSaved ?? (!clearLatest && this.isSaved),
       refreshFailed: refreshFailed ?? false,
       errorMessage: errorMessage,
     );
@@ -60,6 +67,7 @@ final class RatesState extends Equatable {
     quotes,
     latest,
     amountText,
+    isSaved,
     refreshFailed,
     errorMessage,
   ];

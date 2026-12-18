@@ -67,6 +67,52 @@ void main() {
     }
   }
 
+  /// Runs the app online once, so it saves rates, then starts it again
+  /// on the same storage with no connection and opens the Rates tab.
+  Future<RecordedApi> restartOffline(WidgetTester tester) async {
+    final first = await pumpTestApp(tester);
+    await openRates(tester);
+    // Tear the first app down so the second starts with fresh blocs.
+    await tester.pumpWidget(const SizedBox.shrink());
+    final offline = RecordedApi()..offline = true;
+    await pumpTestApp(tester, api: offline, store: first.store);
+    await openRates(tester);
+    return offline;
+  }
+
+  testWidgets('shows saved rates and converts with them when offline', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final offline = await restartOffline(tester);
+
+    expect(offline.requests, isNotEmpty);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.byKey(const Key('rates-saved-notice')), findsOneWidget);
+    expect(find.text('Reference rates of 17 Nov 2026'), findsOneWidget);
+    expect(find.text(r'$110.14', skipOffstage: false), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('converter-amount')), '20');
+    await tester.pumpAndSettle();
+    expect(find.text(r'$22.03', skipOffstage: false), findsOneWidget);
+    expect(find.text('¥3,514'), findsOneWidget);
+  });
+
+  testWidgets('drops the saved-rates notice once a refresh works', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final offline = await restartOffline(tester);
+
+    offline.offline = false;
+    await pullToRefresh(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('rates-saved-notice')), findsNothing);
+    expect(find.text(r'$110.14'), findsOneWidget);
+  });
+
   testWidgets('pull to refresh stops spinning when the rates did not change', (
     tester,
   ) async {
