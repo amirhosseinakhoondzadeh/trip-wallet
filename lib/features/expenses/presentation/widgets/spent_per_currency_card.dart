@@ -1,9 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money/money.dart';
 import '../../../../core/money/money_format.dart';
+import '../../../../core/widgets/grouped_section.dart';
+import '../../../currencies/presentation/cubit/currencies_cubit.dart';
 
-/// What was spent in each currency, each in its own currency.
+/// What was spent in each currency, each in its own currency, one row per
+/// currency.
 class SpentPerCurrencyCard extends StatelessWidget {
   const SpentPerCurrencyCard({super.key, required this.amounts});
 
@@ -11,62 +15,35 @@ class SpentPerCurrencyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return GroupedSection(
+      header: 'Spent per currency',
+      children: [
+        for (final amount in amounts)
+          _CurrencyRow(key: ValueKey('spent-${amount.currencyCode}'), amount),
+      ],
+    );
+  }
+}
+
+class _CurrencyRow extends StatelessWidget {
+  const _CurrencyRow(this.amount, {super.key});
+
+  final Money amount;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Spent per currency', style: theme.textTheme.titleSmall),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final amount in amounts)
-                  Container(
-                    key: ValueKey('spent-${amount.currencyCode}'),
-                    padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(
-                            amount.currencyCode,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onPrimary,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          MoneyFormat.format(amount),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ],
+    final code = amount.currencyCode;
+    final name = context.select<CurrenciesCubit, String?>(
+      (cubit) => cubit.state.byCode(code)?.name,
+    );
+    return ListTile(
+      title: Text(name ?? code, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: name == null ? null : Text(code),
+      trailing: Text(
+        MoneyFormat.format(amount),
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );

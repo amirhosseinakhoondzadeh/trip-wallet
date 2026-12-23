@@ -2,69 +2,130 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/date/dates.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/grouped_section.dart';
 import '../../domain/trip.dart';
 
+/// The top of a trip: its colour, where and when, then a summary strip.
 class TripHeader extends StatelessWidget {
   const TripHeader({super.key, required this.trip, required this.expenseCount});
 
   final Trip trip;
-  final int expenseCount;
+
+  /// Null while the expenses are loading.
+  final int? expenseCount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final days = trip.lengthInDays;
-    const onBand = Colors.white;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: TripColors.gradientFor(trip.id),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -20,
-              top: -10,
-              child: Icon(
-                Icons.public_rounded,
-                size: 140,
-                color: onBand.withValues(alpha: 0.10),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (trip.destination.isNotEmpty)
-                    Text(
-                      trip.destination,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: onBand,
-                      ),
-                    ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${Dates.range(trip.startDate, trip.endDate)}, '
-                    '${days == 1 ? '1 day' : '$days days'}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: onBand.withValues(alpha: 0.9),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
+    final dates =
+        '${Dates.range(trip.startDate, trip.endDate)}, '
+        '${days == 1 ? '1 day' : '$days days'}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: Row(
+              children: [
+                TripBadge(tripId: trip.id),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Fact(label: 'Home currency', value: trip.homeCurrency),
-                      const SizedBox(width: 12),
-                      _Fact(label: 'Expenses', value: '$expenseCount'),
+                      if (trip.destination.isNotEmpty)
+                        Text(
+                          trip.destination,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      Text(
+                        dates,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
+          const SizedBox(height: 16),
+          _SummaryStrip(
+            facts: [
+              (label: 'Expenses', value: expenseCount?.toString() ?? '–'),
+              (label: 'Home currency', value: trip.homeCurrency),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A rounded square in the trip's colours, the same colours as the trip's
+/// card in the list, so the two read as one thing.
+class TripBadge extends StatelessWidget {
+  const TripBadge({super.key, required this.tripId, this.size = 56});
+
+  final String tripId;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: TripColors.gradientFor(tripId),
+          borderRadius: BorderRadius.circular(size * 0.28),
+        ),
+        child: Icon(
+          Icons.flight_takeoff_rounded,
+          color: Colors.white,
+          size: size * 0.46,
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryStrip extends StatelessWidget {
+  const _SummaryStrip({required this.facts});
+
+  final List<({String label, String value})> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(GroupedSection.radiusOf(context)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              for (final (i, fact) in facts.indexed) ...[
+                if (i > 0)
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 0.5,
+                    indent: 6,
+                    endIndent: 6,
+                    color: theme.dividerTheme.color,
+                  ),
+                Expanded(
+                  child: _Fact(label: fact.label, value: fact.value),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -80,27 +141,28 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const color = Colors.white;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: color.withValues(alpha: 0.85),
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(color: color),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

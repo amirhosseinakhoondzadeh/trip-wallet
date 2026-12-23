@@ -98,7 +98,9 @@ void main() {
     await tester.tap(find.byKey(const Key('trip-save')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Lisbon and Sintra'), findsOneWidget);
+    // The medium top app bar holds the title twice: expanded and collapsed.
+    expect(find.text('Lisbon and Sintra'), findsWidgets);
+    expect(find.text('Lisbon long weekend'), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Lisbon and Sintra'), findsOneWidget);
