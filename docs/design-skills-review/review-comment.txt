@@ -1,0 +1,6 @@
+Request changes. The overflows from before (14, 245 and 43 px) are gone, and adding an expense still works. These remain:
+1. On iPhone the back button shows a "?" box instead of the arrow.
+2. On iPhone at large text, expense titles and categories are cut ("Lunch at..."), and the Add Expense label stops growing at 130%. The ios-design-guidelines skill you used says layouts must reflow and never truncate essential text.
+3. The Add expense text fails Flutter's contrast check, which needs 4.5: 4.47 on iPhone, 4.05 at 200% text. On Android it is still 3.0, the same as before your change.
+4. On Android at 200% text on a 360 dp wide phone, the Add expense button's left edge is still 16 dp off screen, the same as before your change.
+Fix these, keep every expense and trip action working, and keep flutter analyze and flutter test green.

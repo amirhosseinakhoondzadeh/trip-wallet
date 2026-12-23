@@ -1,0 +1,2 @@
+NEW_TRIP {"platform":"iOS","mode":"light","textScale":1,"minimum":4.5,"passed":true}
+NEW_TRIP {"platform":"android","mode":"light","textScale":1,"minimum":4.5,"passed":true}

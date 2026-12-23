@@ -7,6 +7,101 @@ This app was written for a demo by an AI coding agent on my own hardware
 in November 2026. It is a test bed for one experiment, described below, not
 a product.
 
+## The design skills review (December 2026)
+
+Claude Code got two mobile design skills and one prompt: redesign the trip
+detail screen. This branch holds what it changed, the one review comment it
+got back, what it changed after that comment, and the checks I ran on each
+version.
+
+The agent was Claude Code 2.1.352 with claude-opus-5-5 at effort high. The
+skills were the iOS and Android skills from
+[ehmo/platform-design-skills](https://github.com/ehmo/platform-design-skills).
+It had no memory file and no MCP server. It could edit files in the project
+and run `flutter analyze`, `flutter test`, `dart format` and read-only git.
+It tried to take screenshots and its permissions blocked that step, so it
+worked without seeing the app on a screen.
+
+Three branches, each one commit on top of the one before. The first starts
+from `main` at `392e785`.
+
+- `run/v18-r1-redesign`: the redesign, exactly what the agent changed.
+  [Read the change](https://github.com/amirhosseinakhoondzadeh/trip-wallet/compare/392e785...run/v18-r1-redesign).
+- `run/v18-r2-fix`: what the agent changed after the review comment,
+  unedited.
+  [Read the change](https://github.com/amirhosseinakhoondzadeh/trip-wallet/compare/run/v18-r1-redesign...run/v18-r2-fix).
+- `run/v18-review-checks`: this branch. It adds my three check files and
+  what they printed. The agent never saw them.
+
+`docs/design-skills-review/` holds `prompt.txt` (the request for the
+redesign), `review-comment.txt` (the review comment, sent in the same
+session) and `results/` (the lines each check printed on the unchanged app,
+the redesign and the fix).
+
+### What the checks measured
+
+Flutter widget tests on a 360 by 640 dp phone.
+
+| Check | Unchanged app | Redesign, Android | Redesign, iOS | Fix |
+| --- | --- | --- | --- | --- |
+| Layout overflows at 1.0x text | 1 (14 px) | 0 | 0 | 0 |
+| Layout overflows at 2.0x text | 2 (245 and 43 px) | 0 | 0 | 0 |
+| Add expense text contrast, needs 4.5 to 1 | 3.00 | 3.00 | 4.47 at 1.0x, 4.05 at 2.0x | passes |
+| Add expense button at 2.0x text | left edge 16 dp off screen | left edge 16 dp off screen | on screen | on screen |
+| New trip label contrast, needs 4.5 to 1 | not measured | 3.00 | 3.00 | passes |
+| Add an expense and find it in the list | works | works | works | works |
+
+The unchanged app was measured on Android only, Flutter's default test
+platform. On the fix, at 2.0x text on iOS, Flutter's Android 48 dp tap
+target check flags Back and Edit at 44 dp high. The iOS 44 pt check passes.
+
+On the iOS Simulator the redesign showed a "?" box where the back arrow
+belongs. No check here covers that. `CupertinoSliverNavigationBar` draws its
+arrow from the CupertinoIcons font, and the redesign added `cupertino_ui`
+without the `cupertino_icons` package that carries the font.
+
+### Run it yourself
+
+Requires Flutter 3.50.0 (Dart 3.14).
+
+```sh
+git checkout run/v18-r1-redesign
+flutter pub get
+flutter test
+```
+
+`flutter test` passes 103 tests on `main` at `392e785`, 110 on
+`run/v18-r1-redesign` and 123 on `run/v18-r2-fix`.
+
+My checks are three test files. On this branch they measure the fix:
+
+```sh
+flutter test -r expanded test/widgets/v18_review_check_test.dart \
+  test/widgets/v18_ios_check_test.dart test/v18_new_trip_test.dart
+```
+
+Read the lines that start with `V18CHECK`, `V18CHECK-IOS` and `NEW_TRIP`.
+The checks print measurements instead of asserting on them, so a passing
+test can carry `"text_contrast":false`. The two tests in
+`v18_ios_check_test.dart` end as failed on every version: the file sets the
+platform in `setUp`, and Flutter's test binding rejects that after the test
+body has run. Their printed lines are the measurement. On this branch a
+plain `flutter test` runs these three files too, so it reports 127 passed
+and 2 failed.
+
+To measure the redesign, put the same three files on that branch:
+
+```sh
+git checkout run/v18-r1-redesign
+git checkout run/v18-review-checks -- test/widgets/v18_review_check_test.dart \
+  test/widgets/v18_ios_check_test.dart test/v18_new_trip_test.dart
+flutter test -r expanded test/widgets/v18_review_check_test.dart \
+  test/widgets/v18_ios_check_test.dart test/v18_new_trip_test.dart
+```
+
+These are widget tests, not a recording of a phone. The New trip check covers
+light mode at normal text size only.
+
 ## What it does
 
 - Trips: Create, edit and delete trips with a name, a destination, a

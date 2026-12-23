@@ -1,0 +1,11 @@
+Use the ios-design-guidelines and android-design-guidelines skills to
+redesign the trip detail screen
+(lib/features/trips/presentation/pages/trip_detail_page.dart and the
+widgets it uses).
+1. Make it look and feel like a polished native app on iPhone and
+   Android, not like an AI-generated template.
+2. Keep every feature working exactly as it is: adding, editing and
+   deleting expenses, and editing and deleting the trip.
+3. Run flutter analyze and flutter test, and fix anything that fails
+   before you say you are done.
+Work autonomously and do not stop after a partial redesign.
