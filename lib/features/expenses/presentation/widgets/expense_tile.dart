@@ -45,26 +45,34 @@ class ExpenseTile extends StatelessWidget {
         ? expense.category.label
         : '${expense.category.label}, ${expense.note}';
 
+    final amount = Text(
+      MoneyFormat.format(expense.amount),
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    final details = Text(
+      subtitle,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    // Nothing is cut: the title and details wrap. At large text sizes the
+    // amount moves under them, so the text keeps the row's full width.
+    final stacked = isLargeText(context);
     final tile = ListTile(
       onTap: onTap,
       minVerticalPadding: cupertino ? 10 : 12,
       horizontalTitleGap: cupertino ? 12 : 16,
       leading: _CategoryIcon(expense: expense),
-      title: Text(expense.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-      trailing: Text(
-        MoneyFormat.format(expense.amount),
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+      title: Text(expense.title),
+      subtitle: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [details, const SizedBox(height: 4), amount],
+            )
+          : details,
+      trailing: stacked ? null : amount,
     );
 
     return Dismissible(
@@ -136,7 +144,8 @@ class _DeleteBackground extends StatelessWidget {
       return Container(
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 20),
-        color: cupertinoRed(context),
+        // The higher contrast system red, so the white label reads clearly.
+        color: const Color(0xFFD70015),
         child: const Text(
           'Delete',
           style: TextStyle(

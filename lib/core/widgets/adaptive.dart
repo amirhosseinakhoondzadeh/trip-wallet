@@ -7,8 +7,14 @@ bool isCupertino(BuildContext context) {
   return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 }
 
-/// Apple's system red, for destructive actions on iOS.
+/// Whether the user has chosen a large text size, about where iOS starts its
+/// accessibility sizes. Layouts switch to stacking things vertically there.
+bool isLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) >= 15;
+
+/// Apple's system red in its higher contrast variant, for destructive text
+/// on iOS. It reads at more than 4.5:1 on the grouped rows in both modes.
 Color cupertinoRed(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFFF453A)
-    : const Color(0xFFFF3B30);
+    ? const Color(0xFFFF6961)
+    : const Color(0xFFD70015);

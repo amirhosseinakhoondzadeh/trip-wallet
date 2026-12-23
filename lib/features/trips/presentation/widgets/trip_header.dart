@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/date/dates.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/adaptive.dart';
 import '../../../../core/widgets/grouped_section.dart';
 import '../../domain/trip.dart';
 
-/// The top of a trip: its colour, where and when, then a summary strip.
+/// The top of a trip: its colour, name, where and when, then a summary strip.
 class TripHeader extends StatelessWidget {
   const TripHeader({super.key, required this.trip, required this.expenseCount});
 
@@ -35,6 +36,21 @@ class TripHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // The trip's name lives here rather than in the top
+                      // bar, so it wraps at any text size instead of being
+                      // cut. The bar shows it again once this scrolls away.
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          trip.name,
+                          style: isCupertino(context)
+                              ? theme.textTheme.headlineMedium
+                              : theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
                       if (trip.destination.isNotEmpty)
                         Text(
                           trip.destination,

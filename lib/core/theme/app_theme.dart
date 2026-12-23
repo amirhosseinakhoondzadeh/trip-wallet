@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'contrast.dart';
+
 /// Brand colours. Lagoon is the primary, sunset the accent, sand the
 /// light background and ink the dark one.
 abstract final class AppColors {
@@ -87,9 +89,16 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
       ),
+      // Sunset, deep enough in light mode for white text to read at 4.5:1
+      // or more (the brand sunset itself is only 3:1). In dark mode the
+      // light sunset with dark text.
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: isDark ? scheme.tertiary : AppColors.sunset,
-        foregroundColor: isDark ? scheme.onTertiary : Colors.white,
+        backgroundColor: isDark
+            ? scheme.tertiary
+            : readableOn(Colors.white, AppColors.sunset),
+        foregroundColor: isDark
+            ? readableOn(scheme.tertiary, scheme.onTertiary)
+            : Colors.white,
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),

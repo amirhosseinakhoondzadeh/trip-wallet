@@ -1,8 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActionSheetAction,
-        CupertinoDialogAction,
-        CupertinoNavigationBarBackButton;
+    show CupertinoActionSheetAction, CupertinoDialogAction;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +15,24 @@ Future<void> openTrip(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
-/// Taps the iOS back button. [WidgetTester.pageBack] only knows the SDK's
-/// own back button types, not the ones from cupertino_ui.
+/// Taps the screen's own iOS back button, which [WidgetTester.pageBack]
+/// does not know.
 Future<void> cupertinoBack(WidgetTester tester) async {
-  await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+  await tester.tap(find.byKey(const Key('back')));
   await tester.pumpAndSettle();
 }
+
+/// Every text on screen that was cut short with an ellipsis or a line limit.
+List<String> cutTexts(WidgetTester tester) => [
+  for (final element in find.byType(RichText).evaluate())
+    if ((element.renderObject! as RenderParagraph).didExceedMaxLines)
+      (element.widget as RichText).text.toPlainText(),
+];
+
+final _phones = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
 
 void expectNoLayoutErrors(WidgetTester tester) {
   final error = tester.takeException();
@@ -160,25 +170,116 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets(
-    'lays out at 200% text size without overflowing',
-    (tester) async {
-      usePhoneSize(tester);
-      await pumpTestApp(tester);
-      await openTrip(tester, 'Tokyo and Kyoto');
-      // Only this screen is checked: the text grows once it is open.
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpAndSettle();
-      expectNoLayoutErrors(tester);
+  for (final scale in [2.0, 3.1]) {
+    testWidgets(
+      'at ${(scale * 100).round()}% text nothing overflows or is cut',
+      (tester) async {
+        usePhoneSize(tester);
+        await pumpTestApp(tester);
+        await openTrip(tester, 'Lisbon long weekend');
+        // Only this screen is checked: the text grows once it is open.
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
 
-      await tester.fling(_list, const Offset(0, -2000), 3000);
-      await tester.pumpAndSettle();
-      expectNoLayoutErrors(tester);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.android,
-      TargetPlatform.iOS,
-    }),
-  );
+        // Walk down the whole list, checking each screenful.
+        final cut = <String>{};
+        for (var i = 0; i < 30; i++) {
+          expectNoLayoutErrors(tester);
+          cut.addAll(cutTexts(tester));
+          final position = tester.state<ScrollableState>(_list.first).position;
+          if (position.pixels >= position.maxScrollExtent) break;
+          await tester.drag(_list.first, const Offset(0, -400));
+          await tester.pumpAndSettle();
+        }
+        expect(cut, isEmpty, reason: 'Cut short: $cut');
+      },
+      variant: _phones,
+    );
+  }
+
+  testWidgets('the iOS Add Expense label grows with the text size', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await pumpTestApp(tester);
+    await openTrip(tester, 'Lisbon long weekend');
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    // Neither the toolbar nor the navigation bar caps the text size.
+    for (final text in ['Add Expense', 'Edit']) {
+      final label = tester.renderObject<RenderParagraph>(find.text(text));
+      expect(label.textScaler.scale(10), 20, reason: text);
+      expect(label.didExceedMaxLines, isFalse, reason: text);
+    }
+  }, variant: _iOS);
+
+  testWidgets('the iOS screen draws no CupertinoIcons glyphs', (tester) async {
+    usePhoneSize(tester);
+    await pumpTestApp(tester);
+    await openTrip(tester, 'Lisbon long weekend');
+
+    // The app does not bundle the CupertinoIcons font: such glyphs would
+    // show as "?" boxes.
+    final cupertinoGlyphs = find.byWidgetPredicate(
+      (widget) => widget is Icon && widget.icon?.fontFamily == 'CupertinoIcons',
+    );
+    expect(cupertinoGlyphs, findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('back')),
+        matching: find.byIcon(Icons.arrow_back_ios_new_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Back to Trips'), findsOneWidget);
+
+    await cupertinoBack(tester);
+    expect(find.byKey(const Key('add-trip')), findsOneWidget);
+  }, variant: _iOS);
+
+  for (final dark in [false, true]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('text contrast passes, ${dark ? 'dark' : 'light'}, '
+          '${(scale * 100).round()}% text', (tester) async {
+        usePhoneSize(tester);
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await pumpTestApp(tester);
+        await openTrip(tester, 'Lisbon long weekend');
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }, variant: _phones);
+    }
+  }
+
+  testWidgets('at 200% text the Android FAB stays on a 360 dp screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360 * 3, 780 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await pumpTestApp(tester);
+    await openTrip(tester, 'Lisbon long weekend');
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expectNoLayoutErrors(tester);
+
+    final fab = tester.getRect(find.byKey(const Key('add-expense')));
+    expect(fab.left, greaterThanOrEqualTo(16));
+    expect(fab.right, lessThanOrEqualTo(360 - 16));
+    expect(cutTexts(tester), isNot(contains('Add expense')));
+
+    await tester.tap(find.byKey(const Key('add-expense')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('expense-save')), findsOneWidget);
+  });
 }

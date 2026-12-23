@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money/money.dart';
 import '../../../../core/money/money_format.dart';
+import '../../../../core/widgets/adaptive.dart';
 import '../../../../core/widgets/grouped_section.dart';
 import '../../../currencies/presentation/cubit/currencies_cubit.dart';
 
@@ -37,15 +38,25 @@ class _CurrencyRow extends StatelessWidget {
     final name = context.select<CurrenciesCubit, String?>(
       (cubit) => cubit.state.byCode(code)?.name,
     );
-    return ListTile(
-      title: Text(name ?? code, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: name == null ? null : Text(code),
-      trailing: Text(
-        MoneyFormat.format(amount),
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+    final total = Text(
+      MoneyFormat.format(amount),
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
+    );
+    final codeText = name == null ? null : Text(code);
+    // As in the expense rows: wrap rather than cut, and at large text sizes
+    // put the total under the name.
+    final stacked = isLargeText(context);
+    return ListTile(
+      title: Text(name ?? code),
+      subtitle: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [?codeText, total],
+            )
+          : codeText,
+      trailing: stacked ? null : total,
     );
   }
 }
